@@ -72,11 +72,18 @@ class Router
         $this->sendJson(['error' => 'Invalid handler'], 500);
     }
 
+    public static bool $testingMode = false;
+
     public static function sendJson(mixed $data, int $statusCode = 200): void
     {
         http_response_code($statusCode);
-        header('Content-Type: application/json; charset=utf-8');
+        if (!headers_sent()) {
+            header('Content-Type: application/json; charset=utf-8');
+        }
         echo json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-        exit;
+        
+        if (!self::$testingMode && !defined('PHPUNIT_RUNNING')) {
+            exit;
+        }
     }
 }
