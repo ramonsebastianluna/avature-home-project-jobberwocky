@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Controllers\JobController;
+use App\Infrastructure\Database\DatabaseConnection;
+use App\Infrastructure\Repositories\SqliteJobRepository;
 use App\Router;
 
 // Enable CORS
@@ -59,6 +62,11 @@ if (file_exists($autoloader)) {
     });
 }
 
+// Initialize persistence & controllers
+$dbConnection = new DatabaseConnection();
+$jobRepository = new SqliteJobRepository($dbConnection->getPdo());
+$jobController = new JobController($jobRepository);
+
 $router = new Router();
 
 // Base routes
@@ -77,6 +85,10 @@ $router->get('/health', function () {
         'timestamp' => date('Y-m-d\TH:i:sP')
     ]);
 });
+
+// Job routes
+$router->post('/jobs', [$jobController, 'create']);
+$router->get('/jobs', [$jobController, 'search']);
 
 $requestMethod = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $requestUri = $_SERVER['REQUEST_URI'] ?? '/';
