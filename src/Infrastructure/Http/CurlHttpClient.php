@@ -47,4 +47,41 @@ class CurlHttpClient implements HttpClientInterface
 
         return (string)$response;
     }
+
+    public function post(string $url, string $body = '', array $headers = []): array
+    {
+        $ch = curl_init();
+        if ($ch === false) {
+            throw new RuntimeException('Failed to initialize cURL handle.');
+        }
+
+        $formattedHeaders = [];
+        foreach ($headers as $key => $value) {
+            $formattedHeaders[] = "{$key}: {$value}";
+        }
+
+        curl_setopt_array($ch, [
+            CURLOPT_URL => $url,
+            CURLOPT_POST => true,
+            CURLOPT_POSTFIELDS => $body,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT => $this->timeout,
+            CURLOPT_FOLLOWLOCATION => true,
+            CURLOPT_HTTPHEADER => $formattedHeaders,
+        ]);
+
+        $response = curl_exec($ch);
+        $error = curl_error($ch);
+        $statusCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+
+        if ($response === false || $error !== '') {
+            throw new RuntimeException('HTTP POST request failed: ' . ($error !== '' ? $error : 'Unknown error'));
+        }
+
+        return [
+            'status_code' => $statusCode,
+            'body' => (string)$response,
+        ];
+    }
 }

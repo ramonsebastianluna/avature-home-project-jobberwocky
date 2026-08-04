@@ -3,12 +3,17 @@
 declare(strict_types=1);
 
 use App\Controllers\JobController;
+use App\Controllers\SubscriptionController;
 use App\Infrastructure\Adapters\ExtraSourceJobAdapter;
 use App\Infrastructure\Database\DatabaseConnection;
 use App\Infrastructure\Http\CurlHttpClient;
+use App\Infrastructure\Mail\LogMailer;
+use App\Infrastructure\Mail\MailtrapMailer;
 use App\Infrastructure\Providers\InternalJobProvider;
 use App\Infrastructure\Repositories\SqliteJobRepository;
+use App\Infrastructure\Repositories\SqliteSubscriptionRepository;
 use App\Router;
+use App\Services\JobAlertService;
 use App\Services\SearchJobService;
 
 // Enable CORS
@@ -69,6 +74,7 @@ if (file_exists($autoloader)) {
 // Initialize persistence, providers & controllers
 $dbConnection = new DatabaseConnection();
 $jobRepository = new SqliteJobRepository($dbConnection->getPdo());
+$subscriptionRepository = new SqliteSubscriptionRepository($dbConnection->getPdo());
 
 $internalProvider = new InternalJobProvider($jobRepository);
 $httpClient = new CurlHttpClient();
@@ -79,7 +85,59 @@ $searchJobService = new SearchJobService([
     $extraSourceAdapter,
 ]);
 
-$jobController = new JobController($jobRepository, $searchJobService);
+// Helper function to resolve environment variables with .env file fallback
+$getEnvConfig = function (string $key, string $default = ''): string {
+    $val = getenv($key);
+    if ($val !== false && $val !== '') {
+        return (string)$val;
+    }
+    if (isset($_ENV[$key]) && $_ENV[$key] !== '') {
+        return (string)$_ENV[$key];
+    }
+    if (isset($_SERVER[$key]) && $_SERVER[$key] !== '') {
+        return (string)$_SERVER[$key];
+    }
+
+    static $envVars = null;
+    if ($envVars === null) {
+        $envVars = [];
+        $envPath = __DIR__ . '/../.env';
+        if (file_exists($envPath)) {
+            $lines = file($envPath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+            foreach ($lines as $line) {
+                $line = trim($line);
+                if ($line === '' || str_starts_with($line, '#')) {
+                    continue;
+                }
+                if (str_contains($line, '=')) {
+                    [$k, $v] = explode('=', $line, 2);
+                    $envVars[trim($k)] = trim(trim($v), " \"'");
+                }
+            }
+        }
+    }
+    return $envVars[$key] ?? $default;
+};
+
+// Determine mailer driver (Mailtrap API vs Log Mailer)
+$mailerDriver = strtolower($getEnvConfig('MAILER_DRIVER', 'log'));
+$mailtrapToken = $getEnvConfig('MAILTRAP_API_TOKEN', '');
+$inboxId = $getEnvConfig('MAILTRAP_INBOX_ID', '');
+$fromEmail = $getEnvConfig('MAIL_FROM_EMAIL', 'alerts@jobberwocky.com');
+$fromName = $getEnvConfig('MAIL_FROM_NAME', 'Jobberwocky Job Alerts');
+
+if ($mailerDriver === 'mailtrap' && $mailtrapToken !== '' && $mailtrapToken !== 'your_mailtrap_api_token_here') {
+    $mailer = new MailtrapMailer($httpClient, $mailtrapToken, $inboxId, $fromEmail, $fromName);
+} else {
+    $mailer = new LogMailer();
+}
+
+
+
+$jobAlertService = new JobAlertService($subscriptionRepository, $mailer);
+
+$jobController = new JobController($jobRepository, $searchJobService, $jobAlertService);
+$subscriptionController = new SubscriptionController($subscriptionRepository);
 
 $router = new Router();
 
@@ -104,7 +162,11 @@ $router->get('/health', function () {
 $router->post('/jobs', [$jobController, 'create']);
 $router->get('/jobs', [$jobController, 'search']);
 
+// Subscription routes
+$router->post('/subscriptions', [$subscriptionController, 'create']);
+
 $requestMethod = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $requestUri = $_SERVER['REQUEST_URI'] ?? '/';
 
 $router->dispatch($requestMethod, $requestUri);
+

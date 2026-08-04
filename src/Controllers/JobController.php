@@ -7,6 +7,7 @@ namespace App\Controllers;
 use App\Domain\Job;
 use App\Domain\JobRepositoryInterface;
 use App\Router;
+use App\Services\JobAlertService;
 use App\Services\SearchJobService;
 use InvalidArgumentException;
 
@@ -14,12 +15,17 @@ class JobController
 {
     private JobRepositoryInterface $repository;
     private ?SearchJobService $searchService;
+    private ?JobAlertService $jobAlertService;
     private ?string $rawInput = null;
 
-    public function __construct(JobRepositoryInterface $repository, ?SearchJobService $searchService = null)
-    {
+    public function __construct(
+        JobRepositoryInterface $repository,
+        ?SearchJobService $searchService = null,
+        ?JobAlertService $jobAlertService = null
+    ) {
         $this->repository = $repository;
         $this->searchService = $searchService;
+        $this->jobAlertService = $jobAlertService;
     }
 
     public function setRawInput(string $input): void
@@ -79,6 +85,10 @@ class JobController
             );
 
             $savedJob = $this->repository->save($job);
+
+            if ($this->jobAlertService !== null) {
+                $this->jobAlertService->notifyMatchingSubscribers($savedJob);
+            }
 
             Router::sendJson([
                 'message' => 'Job posted successfully.',
