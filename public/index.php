@@ -3,9 +3,13 @@
 declare(strict_types=1);
 
 use App\Controllers\JobController;
+use App\Infrastructure\Adapters\ExtraSourceJobAdapter;
 use App\Infrastructure\Database\DatabaseConnection;
+use App\Infrastructure\Http\CurlHttpClient;
+use App\Infrastructure\Providers\InternalJobProvider;
 use App\Infrastructure\Repositories\SqliteJobRepository;
 use App\Router;
+use App\Services\SearchJobService;
 
 // Enable CORS
 header('Access-Control-Allow-Origin: *');
@@ -62,10 +66,20 @@ if (file_exists($autoloader)) {
     });
 }
 
-// Initialize persistence & controllers
+// Initialize persistence, providers & controllers
 $dbConnection = new DatabaseConnection();
 $jobRepository = new SqliteJobRepository($dbConnection->getPdo());
-$jobController = new JobController($jobRepository);
+
+$internalProvider = new InternalJobProvider($jobRepository);
+$httpClient = new CurlHttpClient();
+$extraSourceAdapter = new ExtraSourceJobAdapter($httpClient);
+
+$searchJobService = new SearchJobService([
+    $internalProvider,
+    $extraSourceAdapter,
+]);
+
+$jobController = new JobController($jobRepository, $searchJobService);
 
 $router = new Router();
 

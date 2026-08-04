@@ -2,7 +2,7 @@
 	"info": {
 		"_postman_id": "jobberwocky-collection-id",
 		"name": "Jobberwocky API",
-		"description": "Postman Collection for testing Jobberwocky REST API endpoints.",
+		"description": "Postman Collection for testing Jobberwocky REST API endpoints (Internal + Aggregated External Source Integration).",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
 	},
 	"item": [
@@ -35,7 +35,7 @@
 				],
 				"body": {
 					"mode": "raw",
-					"raw": "{\n  \"title\": \"Senior PHP Developer\",\n  \"description\": \"Looking for a talented PHP developer with OOP and REST experience.\",\n  \"company\": \"Avature\"\n}"
+					"raw": "{\n  \"title\": \"Senior PHP Developer\",\n  \"description\": \"Looking for a talented PHP developer with OOP and REST experience.\",\n  \"company\": \"Avature\",\n  \"location\": \"Remote\"\n}"
 				},
 				"url": {
 					"raw": "{{baseUrl}}/jobs",
@@ -50,7 +50,70 @@
 			"response": []
 		},
 		{
-			"name": "Search Jobs",
+			"name": "Get All Jobs (Aggregated Internal + External)",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/jobs",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"jobs"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Search Jobs by Technology (q=Java)",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/jobs?q=Java",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"jobs"
+					],
+					"query": [
+						{
+							"key": "q",
+							"value": "Java"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Search Jobs by Country (q=Argentina)",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/jobs?q=Argentina",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"jobs"
+					],
+					"query": [
+						{
+							"key": "q",
+							"value": "Argentina"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Search Jobs by Query Parameter (query=PHP)",
 			"request": {
 				"method": "GET",
 				"header": [],

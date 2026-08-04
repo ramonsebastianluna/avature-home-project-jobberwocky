@@ -7,16 +7,19 @@ namespace App\Controllers;
 use App\Domain\Job;
 use App\Domain\JobRepositoryInterface;
 use App\Router;
+use App\Services\SearchJobService;
 use InvalidArgumentException;
 
 class JobController
 {
     private JobRepositoryInterface $repository;
+    private ?SearchJobService $searchService;
     private ?string $rawInput = null;
 
-    public function __construct(JobRepositoryInterface $repository)
+    public function __construct(JobRepositoryInterface $repository, ?SearchJobService $searchService = null)
     {
         $this->repository = $repository;
+        $this->searchService = $searchService;
     }
 
     public function setRawInput(string $input): void
@@ -95,7 +98,12 @@ class JobController
             $query = null;
         }
 
-        $jobs = $this->repository->findAll($query);
+        if ($this->searchService !== null) {
+            $jobs = $this->searchService->searchJobs($query);
+        } else {
+            $jobs = $this->repository->findAll($query);
+        }
+
         $jobList = array_map(fn(Job $job) => $job->toArray(), $jobs);
 
         Router::sendJson([
