@@ -15,6 +15,10 @@ services:
       - APP_ENV=${APP_ENV:-development}
       - DB_PATH=${DB_PATH:-/app/database/database.sqlite}
       - EXTRA_SOURCE_URL=${EXTRA_SOURCE_URL:-http://extra-source:8080}
+      - MAILER_DRIVER=${MAILER_DRIVER:-log}
+      - MAILTRAP_API_TOKEN=${MAILTRAP_API_TOKEN:-}
+      - MAIL_FROM_EMAIL=${MAIL_FROM_EMAIL:-alerts@jobberwocky.com}
+      - MAIL_FROM_NAME=${MAIL_FROM_NAME:-Jobberwocky Job Alerts}
     depends_on:
       - extra-source
 

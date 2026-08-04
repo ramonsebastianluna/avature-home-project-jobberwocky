@@ -14,4 +14,13 @@ interface HttpClientInterface
      * @throws RuntimeException on HTTP or connection failure
      */
     public function get(string $url): string;
+
+    /**
+     * Executes a POST request and returns array containing status_code and body.
+     *
+     * @param array<string, string> $headers
+     * @return array{status_code: int, body: string}
+     * @throws RuntimeException on connection failure
+     */
+    public function post(string $url, string $body = '', array $headers = []): array;
 }

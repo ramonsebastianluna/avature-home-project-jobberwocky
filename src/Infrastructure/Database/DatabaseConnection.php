@@ -14,7 +14,7 @@ class DatabaseConnection
     public function __construct(?string $sqlitePath = null)
     {
         if ($sqlitePath === null) {
-            $dbEnv = getenv('DB_DATABASE');
+            $dbEnv = getenv('DB_PATH') ?: getenv('DB_DATABASE');
             if ($dbEnv !== false && $dbEnv !== '') {
                 $sqlitePath = $dbEnv;
             } else {
@@ -25,6 +25,7 @@ class DatabaseConnection
                 $sqlitePath = $dbDir . '/jobberwocky.sqlite';
             }
         }
+
 
         $dsn = ($sqlitePath === ':memory:') ? 'sqlite::memory:' : "sqlite:{$sqlitePath}";
 
@@ -63,7 +64,15 @@ class DatabaseConnection
                 source TEXT NOT NULL DEFAULT 'internal',
                 created_at TEXT NOT NULL
             );
+
+            CREATE TABLE IF NOT EXISTS subscriptions (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                email TEXT NOT NULL,
+                search_term TEXT NULL,
+                created_at TEXT NOT NULL
+            );
         ";
         $this->pdo->exec($sql);
     }
 }
+
