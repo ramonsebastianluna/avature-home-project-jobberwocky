@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Tests\Unit;
 
 use App\Controllers\JobController;
+use App\Infrastructure\Providers\InternalJobProvider;
 use App\Infrastructure\Repositories\InMemoryJobRepository;
 use App\Router;
+use App\Services\SearchJobService;
 use PHPUnit\Framework\TestCase;
 
 class JobControllerTest extends TestCase
@@ -18,7 +20,9 @@ class JobControllerTest extends TestCase
     {
         Router::$testingMode = true;
         $this->repository = new InMemoryJobRepository();
-        $this->controller = new JobController($this->repository);
+        $internalProvider = new InternalJobProvider($this->repository);
+        $searchService = new SearchJobService([$internalProvider]);
+        $this->controller = new JobController($this->repository, $searchService);
     }
 
     public function test_create_job_success(): void
