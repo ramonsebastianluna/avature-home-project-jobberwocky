@@ -1,0 +1,172 @@
+{
+	"info": {
+		"_postman_id": "jobberwocky-collection-id",
+		"name": "Jobberwocky API",
+		"description": "Postman Collection for testing Jobberwocky REST API endpoints (Internal + Aggregated External Source Integration).",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Health Check",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/health",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"health"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Post Job Opportunity",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"title\": \"Senior PHP Developer\",\n  \"description\": \"Looking for a talented PHP developer with OOP and REST experience.\",\n  \"company\": \"Avature\",\n  \"location\": \"Remote\"\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/jobs",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"jobs"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get All Jobs (Aggregated Internal + External)",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/jobs",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"jobs"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Search Jobs by Technology (q=Java)",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/jobs?q=Java",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"jobs"
+					],
+					"query": [
+						{
+							"key": "q",
+							"value": "Java"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Search Jobs by Country (q=Argentina)",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/jobs?q=Argentina",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"jobs"
+					],
+					"query": [
+						{
+							"key": "q",
+							"value": "Argentina"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Search Jobs by Query Parameter (query=PHP)",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/jobs?query=PHP",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"jobs"
+					],
+					"query": [
+						{
+							"key": "query",
+							"value": "PHP"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Subscribe to Job Alerts",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"email\": \"candidate@example.com\",\n  \"search_term\": \"PHP\"\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/subscriptions",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"subscriptions"
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8000",
+			"type": "string"
+		}
+	]
+}

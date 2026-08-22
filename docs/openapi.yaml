@@ -1,0 +1,165 @@
+openapi: 3.0.3
+info:
+  title: Jobberwocky REST API
+  description: API for posting job opportunities, searching aggregated jobs (internal + external sources), and subscribing to job alerts.
+  version: 1.0.0
+  contact:
+    name: Jobberwocky Dev Team
+servers:
+  - url: http://localhost:8000
+    description: Local Development Server
+
+paths:
+  /health:
+    get:
+      summary: Health Check Endpoint
+      description: Returns service status and current server timestamp.
+      responses:
+        '200':
+          description: Service is healthy.
+          content:
+            application/json:
+              example:
+                status: healthy
+                timestamp: "2026-08-03T00:00:00Z"
+
+  /jobs:
+    post:
+      summary: Post a new job opportunity
+      description: Registers a new job position in the internal storage.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JobInput'
+            example:
+              title: "Senior PHP Engineer"
+              description: "Looking for an experienced PHP developer familiar with REST APIs and OOP principles."
+              company: "Avature"
+      responses:
+        '201':
+          description: Job created successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+        '400':
+          description: Invalid input data.
+
+    get:
+      summary: Search job opportunities
+      description: Returns job listings aggregated from internal storage and external sources.
+      parameters:
+        - in: query
+          name: q
+          schema:
+            type: string
+          required: false
+          description: Search term to filter job titles, descriptions, skills, location or source (alias for query).
+        - in: query
+          name: query
+          schema:
+            type: string
+          required: false
+          description: Search term to filter job titles, descriptions, skills, location or source.
+      responses:
+        '200':
+          description: List of aggregated jobs found.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Job'
+                  count:
+                    type: integer
+                    example: 8
+
+  /subscriptions:
+    post:
+      summary: Subscribe to job alerts
+      description: Registers a candidate email to receive notifications when matching jobs are posted.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubscriptionInput'
+            example:
+              email: "candidate@example.com"
+              search_term: "PHP"
+      responses:
+        '201':
+          description: Subscription created successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Subscription'
+        '400':
+          description: Invalid subscription data.
+
+components:
+  schemas:
+    JobInput:
+      type: object
+      required:
+        - title
+        - description
+        - company
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        company:
+          type: string
+        location:
+          type: string
+          example: "Remote"
+
+    Job:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        company:
+          type: string
+        location:
+          type: string
+          example: "Argentina"
+        source:
+          type: string
+          example: "jobberwocky_extra_source"
+        created_at:
+          type: string
+
+    SubscriptionInput:
+      type: object
+      required:
+        - email
+      properties:
+        email:
+          type: string
+          format: email
+        search_term:
+          type: string
+
+    Subscription:
+      type: object
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+        search_term:
+          type: string
+        created_at:
+          type: string

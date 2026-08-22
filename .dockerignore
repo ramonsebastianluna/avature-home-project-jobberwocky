@@ -1,0 +1,10 @@
+.git
+.gitignore
+vendor/
+database/*.sqlite
+!database/.gitkeep
+.env
+.env.example
+.idea/
+.vscode/
+estrategia.md
